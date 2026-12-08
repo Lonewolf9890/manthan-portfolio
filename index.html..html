@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>Manthan Pagare Portfolio</title>
+<link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'/>
+<script src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'></script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--text:#111;--primary:#0057b8}[data-theme=dark]{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--primary:#60a5fa}body{margin:0;font-family:Segoe UI;background:var(--bg);color:var(--text)}header{background:linear-gradient(135deg,#0057b8,#0f172a);color:#fff;padding:40px;text-align:center}.card{background:var(--card);margin:20px;padding:20px;border-radius:16px}#worldMap{height:550px;border-radius:16px}.btn{padding:10px 14px;background:var(--primary);color:#fff;border:none;border-radius:8px;cursor:pointer;position:fixed;right:20px;bottom:20px}.moving-icon{font-size:18px}.route-animation{stroke-dasharray:10;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-20}}
+</style></head><body><header><h1>Manthan Pagare</h1><p>Technical Lead | MV Switchgear</p></header><div class='card'><h2>International Collaboration Map</h2><div id='worldMap'></div></div><button class='btn' onclick='toggleTheme()'>Theme</button><script>
+let map=L.map('worldMap').setView([35,15],3);
+const light=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
+const dark=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png');
+light.addTo(map);
+const pts={india:[19.9975,73.7898],portugal:[41.232,-8.621],uk:[51.5072,-0.1276]};
+L.marker(pts.india).addTo(map).bindPopup('India');L.marker(pts.portugal).addTo(map).bindPopup('Portugal');L.marker(pts.uk).addTo(map).bindPopup('United Kingdom');
+const r1=L.polyline([pts.india,pts.portugal],{color:'#00d4ff',weight:5}).addTo(map);
+const r2=L.polyline([pts.portugal,pts.uk],{color:'#4ade80',weight:5}).addTo(map);
+setTimeout(()=>{r1._path&&r1._path.classList.add('route-animation');r2._path&&r2._path.classList.add('route-animation');},500);
+function addMovingMarker(path){let t=0;const m=L.marker(path[0],{icon:L.divIcon({className:'moving-icon',html:'⚡'})}).addTo(map);setInterval(()=>{t=(t+0.003)%1;const lat=path[0][0]+(path[1][0]-path[0][0])*t;const lng=path[0][1]+(path[1][1]-path[0][1])*t;m.setLatLng([lat,lng]);},50);} addMovingMarker([pts.india,pts.portugal]); addMovingMarker([pts.portugal,pts.uk]);
+function toggleTheme(){const d=document.documentElement.getAttribute('data-theme');if(d==='dark'){document.documentElement.setAttribute('data-theme','light');if(map.hasLayer(dark))map.removeLayer(dark);light.addTo(map);}else{document.documentElement.setAttribute('data-theme','dark');if(map.hasLayer(light))map.removeLayer(light);dark.addTo(map);}}
+</script></body></html>
